@@ -93,6 +93,10 @@ vim.g.maplocalleader = ' '
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
+-- Local project config setup
+vim.o.exrc = true
+vim.o.secure = true
+
 -- [[ Setting options ]]
 -- See `:help vim.opt`
 -- NOTE: You can change these options as you wish!
@@ -102,7 +106,7 @@ vim.g.have_nerd_font = false
 vim.opt.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.opt.relativenumber = true
+vim.opt.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.opt.mouse = 'a'
@@ -559,7 +563,7 @@ require('lazy').setup({
           --
           -- When you move your cursor, the highlights will be cleared (the second autocommand).
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
             local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
@@ -586,7 +590,7 @@ require('lazy').setup({
           -- code, if the language server you are using supports them
           --
           -- This may be unwanted, since they displace some of your code
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
             end, '[T]oggle Inlay [H]ints')
@@ -601,6 +605,11 @@ require('lazy').setup({
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
 
+      local use_low_mem = vim.g.rust_analyzer_low_mem
+      if use_low_mem == nil then
+        use_low_mem = false
+      end
+
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
       --
@@ -612,10 +621,41 @@ require('lazy').setup({
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
         -- clangd = {},
-        -- gopls = {},
-        -- pyright = {},
-        ty = {},
-        rust_analyzer = {},
+
+        gopls = {},
+        pyright = {},
+        rust_analyzer = {
+          -- Run rust-analyzer from the active rustup toolchain (the ~/.cargo/bin
+          -- proxy honours each project's rust-toolchain.toml) instead of Mason's
+          -- standalone build. Mason's newer RA calls `cargo metadata
+          -- --lockfile-path`, a flag pinned cargos (e.g. 1.96.0) don't have, so
+          -- metadata falls back to --no-deps and dependency crates fail to
+          -- resolve. The toolchain's own RA always matches its cargo.
+          -- Requires the rust-analyzer component on the toolchains you use:
+          --   rustup component add rust-analyzer
+          cmd = { vim.fn.expand '$HOME/.cargo/bin/rust-analyzer' },
+          -- rust-analyzer settings must live under settings['rust-analyzer'];
+          -- keys at the top level of this table are ignored by lspconfig.
+          settings = {
+            ['rust-analyzer'] = {
+              procMacro = {
+                enable = not use_low_mem,
+              },
+              checkOnSave = not use_low_mem,
+              cachePriming = {
+                enable = not use_low_mem,
+              },
+              diagnostics = {
+                enable = not use_low_mem,
+              },
+              cargo = {
+                buildScripts = {
+                  enable = not use_low_mem,
+                },
+              },
+            },
+          },
+        },
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -623,7 +663,6 @@ require('lazy').setup({
         --
         -- But for many setups, the LSP (`ts_ls`) will work just fine
         ts_ls = {},
-        --
 
         lua_ls = {
           -- cmd = {...},
@@ -657,18 +696,16 @@ require('lazy').setup({
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
-      require('mason-lspconfig').setup {
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
-      }
+      -- mason-lspconfig v2 (nvim 0.11) dropped the `handlers` field: it now
+      -- auto-enables installed servers via `vim.lsp.enable()`. Per-server
+      -- overrides go through the native `vim.lsp.config()`, which deep-merges
+      -- onto the defaults shipped by nvim-lspconfig's `lsp/<name>.lua`.
+      require('mason-lspconfig').setup {}
+
+      for server_name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
     end,
   },
 
