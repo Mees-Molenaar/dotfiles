@@ -1,0 +1,15 @@
+#![enable(implicit_some)]
+(
+    border_width: 4,
+    margin: 15,
+    workspace_margin: None,
+    default_width: None,
+    default_height: None,
+    always_float: None,
+    gutter: None,
+    default_border_color: "#1E1E28",
+    floating_border_color: "#F2CDCD",
+    focused_border_color: "#C6AAE8",
+    background_color: None,
+    on_new_window: None,
+)

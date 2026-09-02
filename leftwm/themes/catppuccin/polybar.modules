@@ -47,8 +47,8 @@ click-right = pamac-manager --updates
 [module/battery]
 ;https://github.com/jaagr/polybar/wiki/Module:-battery
 type = internal/battery
-battery = BAT1
-adapter = AC0
+battery = BAT0
+adapter = AC
 full-at = 100
 
 format-charging = <animation-charging> <label-charging>
@@ -368,9 +368,19 @@ label-warn-foreground = ${color.orange}
 
 
 
+[module/eth]
+type = internal/network
+interface-type = wired
+interval = 3.0
+
+format-connected = <label-connected>
+format-connected-padding = 0
+label-connected = "%{A1:nm-connection-editor:}אָ %{A}"
+
+
 [module/wlan]
 type = internal/network
-interface = wlp5s0
+interface = wlp3s0
 interval = 3.0
 
 format-connected = <label-connected>
