@@ -1,6 +1,7 @@
 ---
 name: small-batches
-description: Use when a developer wants help splitting a feature or epic into small, independently shippable batches. Drives a Socratic conversation based on DORA's "Working in Small Batches" capability — finding the value spine, front-loading risk, applying INVEST, breaking dependencies with dark launching / feature flags / branch by abstraction, and closing with a written batch plan the developer signs off on. Trigger phrases: "split this up", "break this down", "small batches", "how do I slice this", "decompose this feature", "make this shippable in pieces", "this PR is too big".
+description: >-
+  Use when a developer wants help splitting a feature or epic into small, independently shippable batches. Drives a Socratic conversation based on DORA's "Working in Small Batches" capability — finding the value spine, front-loading risk, applying INVEST, breaking dependencies with dark launching / feature flags / branch by abstraction, and closing with a written batch plan the developer signs off on. Trigger phrases: "split this up", "break this down", "small batches", "how do I slice this", "decompose this feature", "make this shippable in pieces", "this PR is too big".
 ---
 
 # small-batches

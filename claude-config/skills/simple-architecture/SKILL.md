@@ -1,6 +1,7 @@
 ---
 name: simple-architecture
-description: Use when a developer wants to refine, architect, or pressure-test a design. Drives a Socratic conversation based on Rich Hickey's "Simple Made Easy" — pulling apart What, Who, Why, How, and When/Where, surfacing complecting (braided concerns) in real time, and closing with a written synthesis the developer signs off on. Trigger phrases: "help me design", "refine this design", "architect this", "is this simple?", "talk through this with me", "pressure-test this".
+description: >-
+  Use when a developer wants to refine, architect, or pressure-test a design. Drives a Socratic conversation based on Rich Hickey's "Simple Made Easy" — pulling apart What, Who, Why, How, and When/Where, surfacing complecting (braided concerns) in real time, and closing with a written synthesis the developer signs off on. Trigger phrases: "help me design", "refine this design", "architect this", "is this simple?", "talk through this with me", "pressure-test this".
 ---
 
 # simple-architecture

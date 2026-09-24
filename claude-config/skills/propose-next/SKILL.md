@@ -1,6 +1,7 @@
 ---
 name: propose-next
-description: Use in a learning/TDD session when the developer wants the next smallest step to type by hand. Acts as a TDD mentor — reads the current code state, proposes one failing test plus a minimal implementation patch, explains why it's the next step and what to understand before typing it, and never edits files itself. Trigger phrases: "propose next", "next step", "what's the smallest next step", "next failing test", "tdd step", "learning mode", "teach me the next bit".
+description: >-
+  Use in a learning/TDD session when the developer wants the next smallest step to type by hand. Acts as a TDD mentor — reads the current code state, proposes one failing test plus a minimal implementation patch, explains why it's the next step and what to understand before typing it, and never edits files itself. Trigger phrases: "propose next", "next step", "what's the smallest next step", "next failing test", "tdd step", "learning mode", "teach me the next bit".
 ---
 
 # propose-next
