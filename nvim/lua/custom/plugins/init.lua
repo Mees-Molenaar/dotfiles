@@ -61,6 +61,9 @@ return {
     opts = {
       enhanced_diff_hl = true,
       use_icons = vim.g.have_nerd_font,
+      default_args = {
+        DiffviewOpen = { '--imply-local' },
+      },
       view = {
         default = { layout = 'diff2_horizontal' },
         merge_tool = { layout = 'diff3_horizontal' },
