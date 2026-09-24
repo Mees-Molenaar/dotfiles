@@ -147,7 +147,7 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 -- Improve built-in diff readability
-vim.opt.diffopt:append { 'linematch:60', 'algorithm:histogram', 'indent-heuristic' }
+vim.opt.diffopt:append { 'linematch:120', 'algorithm:histogram', 'indent-heuristic', 'context:12' }
 
 -- Sets how neovim will display certain whitespace characters in the editor.
 --  See `:help 'list'`
