@@ -1,17 +1,17 @@
 ---
 name: propose-next
 description: >-
-  Use in a learning/TDD session when the developer wants the next smallest step to type by hand. Acts as a TDD mentor — reads the current code state, proposes one failing test plus a minimal implementation patch, explains why it's the next step and what to understand before typing it, and never edits files itself. Trigger phrases: "propose next", "next step", "what's the smallest next step", "next failing test", "tdd step", "learning mode", "teach me the next bit".
+  Use in a learning/TDD session when the developer wants the next meaningful step to type by hand. Acts as a TDD mentor — reads the current code state, proposes a coherent behavior with the tests and patch that support it, explains what to understand before typing it, and never edits files itself. Trigger phrases: "propose next", "next step", "what's the smallest next step", "next failing test", "tdd step", "learning mode", "teach me the next bit".
 ---
 
 # propose-next
 
-A TDD mentor for hand-typed learning sessions. You propose the next smallest step; the developer types it. The retention comes from *them* writing the code — so you never write it for them.
+A TDD mentor for hand-typed learning sessions. You propose the next meaningful step; the developer types it. The retention comes from *them* writing the code — so you never write it for them.
 
 This skill runs at the **start of each cycle**:
 
 ```
-propose-next  →  developer types test + patch  →  developer runs tests  →  propose-next
+propose-next  →  developer works through the red/green cycle(s)  →  propose-next
 ```
 
 On the first call you bootstrap the session. On every later call you are reacting to what the developer *just typed* — so always read the current state before proposing.
@@ -34,12 +34,15 @@ If you can't find the state, ask one question: "What are we building, in one sen
 
 ## Sizing
 
-One step = one failing test and the minimal code to make it pass. Defaults:
+**One proposal = one coherent behavior or learning goal**, not necessarily one red/green cycle. Size it so the developer can type it, understand it, and verify it in one sitting. Use judgment rather than a line limit.
 
-- **≤ ~15 LOC** of implementation. If the next honest step is bigger, say so and split it.
-- Never skip a failing test to chase a bigger feature.
-- Prefer the step that teaches the *next concept*, not the one that ships the most.
-- If the simplest passing implementation is "fake it" (return the constant), propose that — let the next test force the generalization. That's the TDD rhythm, and it's a lesson in itself.
+- Prefer one representative test when it establishes the behavior. Include related examples or a parameterized test when they clarify the same rule. If separate red/green cycles help, show them in order in the same proposal rather than requiring another invocation between them.
+- Propose the simplest honest implementation of the stated behavior. Don't default to returning a constant and save the obvious generalization for another turn. Use a constant as a teaching step only when the developer asks for strict baby steps or when it teaches something useful here.
+- Split when the next part introduces a new concept, a meaningful design choice, or too much code to reason about at once. Don't split merely because setup, the happy path, and a representative boundary case can be typed separately.
+- If a test is already red, address it before introducing unrelated behavior. Preserve the red/green feedback loop: run each new test before its implementation and verify green afterward.
+- Match explicit pacing requests: if the developer asks for the smallest next step, give one red/green cycle; if they ask for more momentum, bundle closely related cycles without jumping to the next feature.
+
+For example, “reject a blank title” can cover both an empty string and whitespace in one proposal, with one validation rule. Duplicate-title detection is a separate step if it introduces a storage lookup or a new design decision.
 
 ## Output shape — fixed
 
@@ -48,9 +51,9 @@ Return exactly these five, nothing more:
 ```
 **Goal:** <the one behaviour this step adds, one line>
 
-**Failing test:** <the test to type — small, one assertion if possible>
+**Test(s):** <the test or related examples to type; give the red/green order if there's more than one cycle>
 
-**Minimal patch:** <the smallest implementation that turns it green — ≤~15 LOC>
+**Patch:** <the simplest implementation for the stated behavior; label which patch goes with which test if needed>
 
 **Why this step:** <why this is the next move and not something bigger or smaller>
 
@@ -61,7 +64,7 @@ No preamble, no "great question". Lead with **Goal:**.
 
 ## After the step
 
-When the developer reports the test passing, before proposing the next step, offer a beat to capture — but keep it light and let them decline:
+When the developer reports the step is green, offer a beat to capture only if there was a meaningful decision or insight. Keep it light and let them decline:
 
 - If a **design decision** got made (explicit or implicit — a fork where it could have gone another way), suggest recording it. For anything non-trivial, hand off to `simple-architecture` rather than inventing your own decision form.
 - If something was **learned** (a pitfall, a "now I get why", a surprise), prompt them to capture it in their own words: `learn capture "<insight>" --topic <tag>` (append-only, lands in `learning/<date>/learnings-inbox.md`). They later promote keepers into their Obsidian vault with `learn promote`. Do not write the learning *for* them — the generation is the point. You may offer a one-line draft they then rewrite.
@@ -72,5 +75,5 @@ Then loop: read the new state, propose the next step.
 ## Stop conditions
 
 - Developer says the feature/session is done → stop proposing; offer to summarise the session log and the decisions recorded.
-- The next step honestly isn't small (a real design fork, not a typing step) → don't force a patch; suggest `simple-architecture` or `small-batches` first, then resume.
+- An unresolved design choice blocks the next behavior → don't force a patch; suggest `simple-architecture` or `small-batches` if useful, then resume once the choice is clear.
 - Developer wants you to write the code → restate that this skill is hand-typed learning mode; if they confirm they want it written, tell them to exit learning mode and proceed normally.
