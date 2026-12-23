@@ -20,6 +20,9 @@
 -- hl.unbind("SUPER + SPACE")
 -- o.bind("SUPER + SPACE", "Omarchy menu", "omarchy-menu toggle root")
 
+-- Open the Apps list instead of toggling pseudo tiling.
+o.rebind("SUPER + P", "Apps", "omarchy-shell omarchy.dock apps")
+
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
